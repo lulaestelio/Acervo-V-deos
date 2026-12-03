@@ -1,0 +1,6 @@
+{
+  "name": "Acervo de Vídeos",
+  "description": "Organizador visual de referências de vídeos por categoria, com links diretos, resumos e controle de envio por criadora.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
