@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Check, Copy, ExternalLink, Eye, EyeOff, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff, Plus, Trash2, X } from 'lucide-react';
 import { ColumnColorTheme, VideoItem } from '../types';
 import { normalizeSafeUrl } from '../utils/url';
 
@@ -9,8 +9,8 @@ interface VideoCardProps {
   theme: ColumnColorTheme;
   onToggleSent: (creator: string) => void;
   onToggleHidden: () => void;
+  onToggleHighlight: () => void;
   onEdit: () => void;
-  onQuickRename: (newTitle: string) => void;
   onDelete: () => void;
   onAddCreator: (name: string) => void;
   onRemoveCreator: (name: string) => void;
@@ -22,14 +22,12 @@ export const VideoCard: React.FC<VideoCardProps> = ({
   theme,
   onToggleSent,
   onToggleHidden,
+  onToggleHighlight,
   onEdit,
-  onQuickRename,
   onDelete,
   onAddCreator,
   onRemoveCreator,
 }) => {
-  const [isRenamingTitle, setIsRenamingTitle] = useState(false);
-  const [titleDraft, setTitleDraft] = useState(item.title);
   const [isAddingCreator, setIsAddingCreator] = useState(false);
   const [newCreatorName, setNewCreatorName] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -37,21 +35,9 @@ export const VideoCard: React.FC<VideoCardProps> = ({
   const [isSummaryOverflowing, setIsSummaryOverflowing] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  const titleInputRef = useRef<HTMLInputElement>(null);
   const creatorInputRef = useRef<HTMLInputElement>(null);
   const summaryTextRef = useRef<HTMLParagraphElement>(null);
   const copyTimeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    setTitleDraft(item.title);
-  }, [item.title]);
-
-  useEffect(() => {
-    if (isRenamingTitle) {
-      titleInputRef.current?.focus();
-      titleInputRef.current?.select();
-    }
-  }, [isRenamingTitle]);
 
   useEffect(() => {
     if (isAddingCreator) {
@@ -120,26 +106,6 @@ export const VideoCard: React.FC<VideoCardProps> = ({
     }
   };
 
-  const commitTitleRename = () => {
-    const trimmed = titleDraft.trim();
-    if (trimmed && trimmed !== item.title) {
-      onQuickRename(trimmed);
-    } else {
-      setTitleDraft(item.title);
-    }
-    setIsRenamingTitle(false);
-  };
-
-  const handleTitleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      commitTitleRename();
-    } else if (e.key === 'Escape') {
-      setTitleDraft(item.title);
-      setIsRenamingTitle(false);
-    }
-  };
-
   const handleCreatorSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = newCreatorName.trim();
@@ -156,68 +122,55 @@ export const VideoCard: React.FC<VideoCardProps> = ({
         item.hidden ? 'opacity-70 border-dashed' : ''
       }`}
       style={{
-        backgroundColor: theme.cardBg,
-        borderColor: theme.borderHex,
+        backgroundColor: item.highlighted ? '#631A22' : theme.cardBg,
+        borderColor: item.highlighted ? '#EF4444' : theme.borderHex,
       }}
     >
       {/* Top row: Video Title Link + Compact Actions */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
-          {isRenamingTitle ? (
-            <input
-              ref={titleInputRef}
-              type="text"
-              value={titleDraft}
-              onChange={(e) => setTitleDraft(e.target.value)}
-              onBlur={commitTitleRename}
-              onKeyDown={handleTitleKeyDown}
-              aria-label="Editar título do vídeo"
-              className="w-full rounded bg-black/40 border border-white/40 px-2 py-0.5 text-[0.90625rem] font-semibold text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
-            />
-          ) : (
-            <div className="flex items-center gap-2 flex-wrap">
-              {safeUrl ? (
-                <a
-                  href={safeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`Abrir link: ${safeUrl}`}
-                  className="text-[0.90625rem] font-semibold leading-tight text-amber-300 underline decoration-amber-300/60 underline-offset-3 hover:text-amber-200 hover:decoration-amber-200 transition-colors break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
-                >
-                  {item.title || 'Título do vídeo'}
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onEdit}
-                  title="Nenhum link adicionado ainda. Clique para adicionar link."
-                  className="text-left text-[0.90625rem] font-semibold leading-tight text-amber-300/90 underline decoration-dashed decoration-amber-300/50 underline-offset-3 hover:text-amber-200 transition-colors break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
-                >
-                  {item.title || 'Título do vídeo'}
-                </button>
-              )}
+          <div className="flex items-center gap-2 flex-wrap">
+            {safeUrl ? (
+              <a
+                href={safeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Abrir link: ${safeUrl}`}
+                className="text-[0.90625rem] font-semibold leading-tight text-amber-300 underline decoration-amber-300/60 underline-offset-3 hover:text-amber-200 hover:decoration-amber-200 transition-colors break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
+              >
+                {item.title || 'Título do vídeo'}
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={onEdit}
+                title="Nenhum link adicionado ainda. Clique para adicionar link."
+                className="text-left text-[0.90625rem] font-semibold leading-tight text-amber-300/90 underline decoration-dashed decoration-amber-300/50 underline-offset-3 hover:text-amber-200 transition-colors break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
+              >
+                {item.title || 'Título do vídeo'}
+              </button>
+            )}
 
-              {safeUrl && (
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  title={copiedLink ? 'Link copiado' : 'Copiar link do vídeo'}
-                  aria-label={copiedLink ? 'Link copiado' : `Copiar link de ${item.title}`}
-                  className={`inline-flex items-center justify-center w-6 h-6 rounded border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                    copiedLink
-                      ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200'
-                      : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 hover:text-white'
-                  }`}
-                >
-                  {copiedLink ? (
-                    <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                  )}
-                </button>
-              )}
-            </div>
-          )}
+            {safeUrl && (
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                title={copiedLink ? 'Link copiado' : 'Copiar link do vídeo'}
+                aria-label={copiedLink ? 'Link copiado' : `Copiar link de ${item.title}`}
+                className={`inline-flex items-center justify-center w-6 h-6 rounded border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                  copiedLink
+                    ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200'
+                    : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 hover:text-white'
+                }`}
+              >
+                {copiedLink ? (
+                  <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Compact action icon buttons */}
@@ -244,37 +197,35 @@ export const VideoCard: React.FC<VideoCardProps> = ({
             )}
           </button>
 
-          {safeUrl ? (
-            <a
-              href={safeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Abrir link do vídeo"
-              aria-label={`Abrir link de ${item.title}`}
-              className="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-600/90 hover:bg-blue-500 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={onEdit}
-              title="Adicionar link ao vídeo"
-              aria-label="Adicionar link ao vídeo"
-              className="inline-flex items-center justify-center w-6 h-6 rounded bg-white/10 hover:bg-white/20 text-slate-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-            </button>
-          )}
-
           <button
             type="button"
-            onClick={() => setIsRenamingTitle(true)}
-            title="Renomear título rapidamente"
-            aria-label={`Renomear ${item.title}`}
-            className="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-600/90 hover:bg-blue-500 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            onClick={onToggleHighlight}
+            aria-pressed={Boolean(item.highlighted)}
+            title={item.highlighted ? 'Remover destaque' : 'Destacar vídeo'}
+            aria-label={
+              item.highlighted
+                ? `Remover destaque de ${item.title}`
+                : `Destacar ${item.title}`
+            }
+            className={`inline-flex items-center justify-center w-6 h-6 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 ${
+              item.highlighted
+                ? 'bg-red-500 hover:bg-red-400 text-white'
+                : 'bg-white/10 hover:bg-red-600/85 text-red-300 hover:text-white'
+            }`}
           >
-            <Pencil className="w-3.5 h-3.5" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-3.5 h-3.5"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="5" x2="12" y2="14" />
+              <circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
           </button>
 
           <button

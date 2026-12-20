@@ -33,10 +33,10 @@ interface BoardColumnProps {
   onDeleteColumn: () => void;
   onOpenAddVideo: () => void;
   onEditVideo: (item: VideoItem) => void;
-  onQuickRenameVideo: (itemId: string, newTitle: string) => void;
   onDeleteVideo: (itemId: string) => void;
   onToggleSent: (itemId: string, creator: string) => void;
   onToggleHiddenVideo: (itemId: string) => void;
+  onToggleHighlightVideo: (itemId: string) => void;
   onAddCreator: (name: string) => void;
   onRemoveCreator: (name: string) => void;
 }
@@ -61,10 +61,10 @@ export const BoardColumn: React.FC<BoardColumnProps> = ({
   onDeleteColumn,
   onOpenAddVideo,
   onEditVideo,
-  onQuickRenameVideo,
   onDeleteVideo,
   onToggleSent,
   onToggleHiddenVideo,
+  onToggleHighlightVideo,
   onAddCreator,
   onRemoveCreator,
 }) => {
@@ -371,8 +371,8 @@ export const BoardColumn: React.FC<BoardColumnProps> = ({
               theme={theme}
               onToggleSent={(creator) => onToggleSent(item.id, creator)}
               onToggleHidden={() => onToggleHiddenVideo(item.id)}
+              onToggleHighlight={() => onToggleHighlightVideo(item.id)}
               onEdit={() => onEditVideo(item)}
-              onQuickRename={(newTitle) => onQuickRenameVideo(item.id, newTitle)}
               onDelete={() => onDeleteVideo(item.id)}
               onAddCreator={onAddCreator}
               onRemoveCreator={onRemoveCreator}
@@ -391,10 +391,8 @@ export const BoardColumn: React.FC<BoardColumnProps> = ({
                 theme={theme}
                 onToggleSent={(creator) => onToggleSent(item.id, creator)}
                 onToggleHidden={() => onToggleHiddenVideo(item.id)}
+                onToggleHighlight={() => onToggleHighlightVideo(item.id)}
                 onEdit={() => onEditVideo(item)}
-                onQuickRename={(newTitle) =>
-                  onQuickRenameVideo(item.id, newTitle)
-                }
                 onDelete={() => onDeleteVideo(item.id)}
                 onAddCreator={onAddCreator}
                 onRemoveCreator={onRemoveCreator}

@@ -27,6 +27,7 @@ export interface VideoItem {
   sentTo: string[];
   createdAt: number;
   hidden?: boolean;
+  highlighted?: boolean;
 }
 
 export interface BoardColumn {

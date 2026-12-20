@@ -200,23 +200,20 @@ export default function App() {
     setVideoModalState((prev) => ({ ...prev, isOpen: false, item: null }));
   };
 
-  const handleQuickRenameVideo = (
-    columnId: string,
-    itemId: string,
-    newTitle: string
-  ) => {
+  const handleToggleHighlightVideo = (columnId: string, itemId: string) => {
     setBoard((prev) => ({
       ...prev,
-      columns: prev.columns.map((col) =>
-        col.id === columnId
-          ? {
-              ...col,
-              items: col.items.map((item) =>
-                item.id === itemId ? { ...item, title: newTitle } : item
-              ),
-            }
-          : col
-      ),
+      columns: prev.columns.map((col) => {
+        if (col.id !== columnId) return col;
+        return {
+          ...col,
+          items: col.items.map((item) =>
+            item.id === itemId
+              ? { ...item, highlighted: !item.highlighted }
+              : item
+          ),
+        };
+      }),
     }));
   };
 
@@ -581,9 +578,6 @@ export default function App() {
                     item,
                   })
                 }
-                onQuickRenameVideo={(itemId, newTitle) =>
-                  handleQuickRenameVideo(column.id, itemId, newTitle)
-                }
                 onDeleteVideo={(itemId) =>
                   handleDeleteVideo(column.id, itemId)
                 }
@@ -592,6 +586,9 @@ export default function App() {
                 }
                 onToggleHiddenVideo={(itemId) =>
                   handleToggleHiddenVideo(column.id, itemId)
+                }
+                onToggleHighlightVideo={(itemId) =>
+                  handleToggleHighlightVideo(column.id, itemId)
                 }
                 onAddCreator={handleAddCreator}
                 onRemoveCreator={handleRemoveCreator}
