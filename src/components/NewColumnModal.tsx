@@ -101,7 +101,7 @@ export const NewColumnModal: React.FC<NewColumnModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Trends de Áudio"
-              className="w-full rounded-lg bg-slate-800/90 border border-slate-700 px-3.5 py-2.5 text-[15px] text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg bg-slate-800/90 border border-slate-700 px-3.5 py-2.5 text-[0.9375rem] text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 

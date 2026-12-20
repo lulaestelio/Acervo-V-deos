@@ -126,7 +126,7 @@ export const BoardColumn: React.FC<BoardColumnProps> = ({
         onDrop(column.id);
       }}
       aria-label={`Coluna ${column.title}`}
-      className={`w-[90vw] sm:w-[490px] lg:w-[530px] shrink-0 self-start rounded-2xl border overflow-visible transition-all duration-150 shadow-lg ${
+      className={`w-[90vw] sm:w-[30.625rem] lg:w-[33.125rem] shrink-0 self-start rounded-2xl border overflow-visible transition-all duration-150 shadow-lg ${
         isDragging ? 'opacity-50 scale-[0.99]' : 'opacity-100'
       } ${isDropTarget ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#DFE3E8]' : ''}`}
       style={{
@@ -136,7 +136,7 @@ export const BoardColumn: React.FC<BoardColumnProps> = ({
     >
       {/* Top column color bar */}
       <div
-        className="h-2 w-full rounded-t-[15px]"
+        className="h-2 w-full rounded-t-[0.9375rem]"
         style={{ backgroundColor: theme.accentHex }}
       />
 

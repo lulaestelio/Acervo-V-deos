@@ -150,7 +150,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Gancho de academia nos 3s iniciais"
-              className="w-full rounded-lg bg-slate-800/90 border border-slate-700 px-3.5 py-2.5 text-[15px] text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-lg bg-slate-800/90 border border-slate-700 px-3.5 py-2.5 text-[0.9375rem] text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
 
@@ -169,7 +169,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://www.instagram.com/reel/..."
-              className="w-full rounded-lg bg-slate-800/90 border border-slate-700 px-3.5 py-2.5 text-[15px] text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-lg bg-slate-800/90 border border-slate-700 px-3.5 py-2.5 text-[0.9375rem] text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
             <p className="mt-1 text-xs text-slate-400">
               Ao clicar na nomenclatura na coluna, você será redirecionado para este link.
@@ -191,7 +191,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Descreva os detalhes importantes: roupa, ângulo da câmera, texto na tela, ritmo..."
-              className="w-full rounded-lg bg-slate-800/90 border border-slate-700 px-3.5 py-2.5 text-[15px] leading-relaxed text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-y"
+              className="w-full rounded-lg bg-slate-800/90 border border-slate-700 px-3.5 py-2.5 text-[0.9375rem] leading-relaxed text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-y"
             />
           </div>
 
