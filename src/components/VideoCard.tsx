@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Check, ExternalLink, Eye, EyeOff, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Copy, ExternalLink, Eye, EyeOff, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { ColumnColorTheme, VideoItem } from '../types';
 import { normalizeSafeUrl } from '../utils/url';
 
@@ -35,10 +35,12 @@ export const VideoCard: React.FC<VideoCardProps> = ({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isSummaryExpanded, setIsSummaryExpanded] = useState(false);
   const [isSummaryOverflowing, setIsSummaryOverflowing] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const titleInputRef = useRef<HTMLInputElement>(null);
   const creatorInputRef = useRef<HTMLInputElement>(null);
   const summaryTextRef = useRef<HTMLParagraphElement>(null);
+  const copyTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     setTitleDraft(item.title);
@@ -69,7 +71,54 @@ export const VideoCard: React.FC<VideoCardProps> = ({
     return () => window.removeEventListener('resize', checkOverflow);
   }, [item.summary, isSummaryExpanded]);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const safeUrl = normalizeSafeUrl(item.url);
+  const hasSummary = item.summary.trim().length > 0;
+
+  const handleCopyLink = async () => {
+    if (!safeUrl) return;
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(safeUrl);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      const textarea = document.createElement('textarea');
+      textarea.value = safeUrl;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        copied = document.execCommand('copy');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    if (copied) {
+      setCopiedLink(true);
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+      copyTimeoutRef.current = window.setTimeout(() => {
+        setCopiedLink(false);
+      }, 1800);
+    }
+  };
 
   const commitTitleRename = () => {
     const trimmed = titleDraft.trim();
@@ -126,7 +175,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
               className="w-full rounded bg-black/40 border border-white/40 px-2 py-0.5 text-[14.5px] font-semibold text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
             />
           ) : (
-            <div className="flex items-baseline flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
               {safeUrl ? (
                 <a
                   href={safeUrl}
@@ -145,6 +194,26 @@ export const VideoCard: React.FC<VideoCardProps> = ({
                   className="text-left text-[14.5px] font-semibold leading-tight text-amber-300/90 underline decoration-dashed decoration-amber-300/50 underline-offset-3 hover:text-amber-200 transition-colors break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
                 >
                   {item.title || 'Título do vídeo'}
+                </button>
+              )}
+
+              {safeUrl && (
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  title={copiedLink ? 'Link copiado' : 'Copiar link do vídeo'}
+                  aria-label={copiedLink ? 'Link copiado' : `Copiar link de ${item.title}`}
+                  className={`inline-flex items-center justify-center w-6 h-6 rounded border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    copiedLink
+                      ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200'
+                      : 'bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 hover:text-white'
+                  }`}
+                >
+                  {copiedLink ? (
+                    <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
                 </button>
               )}
             </div>
@@ -349,14 +418,10 @@ export const VideoCard: React.FC<VideoCardProps> = ({
 
       {/* Resumo section (single line when collapsed with white "Ver completo" at the end) */}
       <div className="text-[12.5px] leading-snug text-slate-200">
-        {isSummaryExpanded ? (
+        {isSummaryExpanded && hasSummary ? (
           <p className="break-words">
             <span className="font-semibold text-white mr-1">Resumo:</span>
-            {item.summary.trim() ? (
-              <span className="text-slate-200/95">{item.summary}</span>
-            ) : (
-              <span className="text-slate-400 italic">Nenhum resumo informado.</span>
-            )}
+            <span className="text-slate-200/95">{item.summary}</span>
             <button
               type="button"
               onClick={() => setIsSummaryExpanded(false)}
@@ -369,13 +434,11 @@ export const VideoCard: React.FC<VideoCardProps> = ({
           <div className="flex items-baseline gap-1.5 min-w-0">
             <p ref={summaryTextRef} className="truncate min-w-0 flex-1">
               <span className="font-semibold text-white mr-1">Resumo:</span>
-              {item.summary.trim() ? (
+              {hasSummary && (
                 <span className="text-slate-200/95">{item.summary}</span>
-              ) : (
-                <span className="text-slate-400 italic">Nenhum resumo informado.</span>
               )}
             </p>
-            {isSummaryOverflowing && (
+            {hasSummary && isSummaryOverflowing && (
               <button
                 type="button"
                 onClick={() => setIsSummaryExpanded(true)}
